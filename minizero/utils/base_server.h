@@ -1,5 +1,6 @@
 #pragma once
 
+#include "boost_compat.h"
 #include <boost/asio.hpp>
 #include <boost/bind/bind.hpp>
 #include <boost/enable_shared_from_this.hpp>
@@ -28,7 +29,7 @@ public:
         if (message.empty() || isClosed()) { return; }
 
         message += (message.back() == '\n' ? "" : "\n");
-        strand_.dispatch(boost::bind(&ConnectionHandler::doWrite, shared_from_this(), message));
+        boost_compat::dispatch(strand_, boost::bind(&ConnectionHandler::doWrite, shared_from_this(), message));
     }
 
     void startRead()
