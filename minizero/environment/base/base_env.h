@@ -87,6 +87,12 @@ public:
     virtual void reset() = 0;
 
     /**
+     * Perform set up actions.
+     * This can only be called immediately after construction or a reset().
+     */
+    virtual void setUp() {}
+
+    /**
      * Apply an action to the current state.
      * A successful action should update the game state, action history, observation history, and turn as needed.
      *
@@ -285,6 +291,15 @@ public:
      * @return Read-only observation history.
      */
     inline const std::vector<std::string>& getObservationHistory() const { return observations_; }
+
+    /**
+     * Get the number of setup actions at the beginning of the game, which will
+     * not be included in the training. Must be between 0 and
+     * getActionHistory.size(), inclusive.
+     *
+     * @return Number of setup actions.
+     */
+    virtual int getNumSetupActions() const { return 0; }
 
     /**
      * Set game-specific configuration defaults before the configuration is loaded and an environment is created.

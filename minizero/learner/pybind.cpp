@@ -134,6 +134,7 @@ PYBIND11_MODULE(minizero_py, m)
             return env;
         }))
         .def("reset", [](Environment& env) { env.reset(); })
+        .def("setUp", [](Environment& env) { env.setUp(); })
         .def(
             "act",
             [](Environment& env, int action_id) {

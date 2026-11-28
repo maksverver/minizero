@@ -23,8 +23,14 @@ int ThreadSharedData::getAvailableActorIndex()
 
 void ThreadSharedData::outputGame(const std::shared_ptr<BaseActor>& actor)
 {
-    int game_length = actor->getEnvironment().getActionHistory().size();
+    int game_length =
+        static_cast<int>(actor->getEnvironment().getActionHistory().size()) -
+        actor->getEnvironment().getNumSetupActions();
     std::pair<int, int> data_range = calculateTrainingDataRange(actor);
+    if (data_range.first > data_range.second) {
+        // agent resigned before playing even one action?
+        return;
+    }
 
     std::ostringstream oss;
     bool is_terminal = (config::zero_actor_intermediate_sequence_length == 0 || actor->isEnvTerminal());
@@ -51,7 +57,14 @@ void ThreadSharedData::outputGame(const std::shared_ptr<BaseActor>& actor)
 
 std::pair<int, int> ThreadSharedData::calculateTrainingDataRange(const std::shared_ptr<BaseActor>& actor)
 {
-    int game_length = actor->getEnvironment().getActionHistory().size();
+    int setup_length = actor->getEnvironment().getNumSetupActions();
+    int game_length =
+        static_cast<int>(actor->getEnvironment().getActionHistory().size()) -
+        setup_length;
+    if (game_length <= 0) {
+        // no real moves have been played yet; return an empty range
+        return {setup_length, setup_length - 1};
+    }
     int data_start = 0, data_end = game_length - 1;
     if (config::zero_actor_intermediate_sequence_length > 0) {
         data_end = std::max(0, (actor->getEnvironment().isTerminal() ? data_end : data_end - config::learner_muzero_unrolling_step - config::learner_n_step_return));
@@ -60,7 +73,7 @@ std::pair<int, int> ThreadSharedData::calculateTrainingDataRange(const std::shar
             data_start = std::max(0, data_start - config::zero_actor_intermediate_sequence_length);
         }
     }
-    return {data_start, data_end};
+    return {data_start + setup_length, data_end + setup_length};
 }
 
 void SlaveThread::initialize()
@@ -126,9 +139,17 @@ void SlaveThread::handleSearchDone(int actor_id)
         getSharedData()->outputGame(actor);
         actor->reset();
     } else {
-        int game_length = actor->getEnvironment().getActionHistory().size();
         int sequence_length = config::zero_actor_intermediate_sequence_length;
-        if (sequence_length > 0 && game_length >= sequence_length && (game_length - config::learner_n_step_return - config::learner_muzero_unrolling_step) % sequence_length == 0) { getSharedData()->outputGame(actor); }
+        if (sequence_length > 0) {
+            int ready_length =
+                static_cast<int>(actor->getEnvironment().getActionHistory().size()) -
+                actor->getEnvironment().getNumSetupActions() -
+                config::learner_n_step_return -
+                config::learner_muzero_unrolling_step;
+            if (ready_length >= sequence_length && ready_length % sequence_length == 0) {
+                getSharedData()->outputGame(actor);
+            }
+        }
         actor->resetSearch();
     }
 }

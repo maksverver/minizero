@@ -8,6 +8,7 @@ namespace minizero::actor {
 void BaseActor::reset()
 {
     env_.reset();
+    env_.setUp();
     action_info_history_.clear();
     resetSearch();
 }

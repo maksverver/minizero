@@ -168,6 +168,7 @@ void ModeHandler::runEnvTest()
 {
     Environment env;
     env.reset();
+    env.setUp();
     while (!env.isTerminal()) {
         std::vector<Action> legal_actions = env.getLegalActions();
         int index = utils::Random::randInt() % legal_actions.size();
