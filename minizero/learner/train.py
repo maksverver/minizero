@@ -237,7 +237,10 @@ def train(model, training_dir, data_loader, tb_writer, start_iter, end_iter):
     tb_writer.flush()
     print("Optimization_Done", model.training_step, flush=True)
     eprint("Optimization_Done", model.training_step)
-    analysis(training_dir, "analysis")
+    try:
+        analysis(training_dir, "analysis")
+    except Exception as e:
+        eprint("Warning: analysis failed:", e)
 
 
 if __name__ == '__main__':

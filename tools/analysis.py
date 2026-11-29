@@ -163,6 +163,9 @@ def analysis_(dir, path, iter, all: bool = False, name: bool = False):
     Training_log.close()
     # plt target
     myDict, learner_training_display_step, learner_training_step = get_myDict(lines, iter)
+    if learner_training_step <= 0:
+        eprint('Warning: no training data available for analysis')
+        return
     sp_items = list(set([re.search(r'\[SelfPlay (?:Min\.|Max\.|Avg\.) (.*?)\]', key).group(1).replace("Game ", "")
                          for key in myDict if re.match(r'^\[SelfPlay (?:Min\.|Max\.|Avg\.) .*?\]', key)]))
     op_items = list(set([re.sub(r"_\d+$", "", key) for key in myDict if re.match(r'^(loss|accuracy)_', key)]))
