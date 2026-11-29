@@ -9,6 +9,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <torch/cuda.h>
 #include <utility>
 
 namespace minizero::console {
@@ -41,7 +42,10 @@ Console::Console()
 
 void Console::initialize()
 {
-    if (!network_) { network_ = createNetwork(config::nn_file_name, 0); }
+    if (!network_) {
+        int gpu_id = torch::cuda::is_available() ? 0 : -1;
+        network_ = createNetwork(config::nn_file_name, gpu_id);
+    }
     if (!actor_) {
         uint64_t tree_node_size = static_cast<uint64_t>(config::actor_num_simulation + 1) * network_->getActionSize();
         actor_ = actor::createActor(tree_node_size, network_);
