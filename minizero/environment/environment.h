@@ -102,6 +102,11 @@ typedef minizero::env::surakarta::SurakartaEnvLoader EnvironmentLoader;
 typedef minizero::env::tetrisblockpuzzle::TetrisBlockPuzzleAction Action;
 typedef minizero::env::tetrisblockpuzzle::TetrisBlockPuzzleEnv Environment;
 typedef minizero::env::tetrisblockpuzzle::TetrisBlockPuzzleEnvLoader EnvironmentLoader;
+#elif TUMBLEWEED
+#include "tumbleweed.h"
+typedef minizero::env::tumbleweed::TumbleweedAction Action;
+typedef minizero::env::tumbleweed::TumbleweedEnv Environment;
+typedef minizero::env::tumbleweed::TumbleweedEnvLoader EnvironmentLoader;
 #else
 #include "tictactoe.h"
 typedef minizero::env::tictactoe::TicTacToeAction Action;
